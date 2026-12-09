@@ -1,0 +1,7 @@
+build-*/
+shaders/*.spv
+imgui.ini
+/docs/
+/.local/
+.DS_Store
+
