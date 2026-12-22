@@ -1,0 +1,112 @@
+% Сборка из lab-N/reports: xelatex main.tex (два прохода).
+\documentclass[a4paper,14pt,oneside]{extreport}
+\RequirePackage{iftex}
+\ifPDFTeX\PackageError{gost732}{Use XeLaTeX or LuaLaTeX}{Unicode fonts are required}\fi
+\RequirePackage{fontspec}
+\RequirePackage{polyglossia}
+\setdefaultlanguage[forceheadingpunctuation=false]{russian}
+\setotherlanguage{english}
+\newcommand\GostFontName{Times New Roman}
+\IfFontExistsTF{Times New Roman}{
+  \setmainfont{Times New Roman}
+  \newfontfamily\cyrillicfont{Times New Roman}
+}{
+  \IfFontExistsTF{Liberation Serif}{
+    \renewcommand\GostFontName{Liberation Serif}
+    \setmainfont{Liberation Serif}
+    \newfontfamily\cyrillicfont{Liberation Serif}
+  }{
+    \renewcommand\GostFontName{CMU Serif}
+    \setmainfont{CMU Serif}
+    \newfontfamily\cyrillicfont{CMU Serif}
+  }
+  \PackageWarningNoLine{gost732}{Times New Roman unavailable; using \GostFontName}
+}
+\RequirePackage{unicode-math}
+\setmathfont{latinmodern-math.otf}
+\RequirePackage[a4paper,left=30mm,right=15mm,top=20mm,bottom=20mm,footskip=10mm]{geometry}
+\RequirePackage{amsmath}
+\RequirePackage{graphicx,array,longtable,caption,indentfirst,etoolbox}
+\RequirePackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdflang=ru-RU}
+
+\makeatletter
+% Exact bp values are this template's interpretation of line spacing.
+\renewcommand\normalsize{%
+  \@setfontsize\normalsize{14bp}{21bp}%
+  \abovedisplayskip=21bp \belowdisplayskip=21bp
+  \abovedisplayshortskip=21bp \belowdisplayshortskip=21bp}
+\renewcommand\small{\@setfontsize\small{12bp}{14.4bp}}
+\renewcommand\footnotesize{\@setfontsize\footnotesize{12bp}{14.4bp}}
+\newcommand\GostSingle{\fontsize{14bp}{16.8bp}\selectfont}
+\setlength\parindent{12.5mm}
+\setlength\parskip{0pt}
+\setlength\emergencystretch{2em}
+% Center on the physical sheet, including when local rules change the margins.
+% Chapters reapply plain locally, so configure the style itself.
+\renewcommand\ps@plain{%
+  \let\@mkboth\@gobbletwo
+  \let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\normalfont\normalsize
+    \hspace*{\dimexpr.5\paperwidth-1in-\hoffset-\oddsidemargin\relax}%
+    \makebox[0pt][c]{\thepage}\hfil}%
+  \def\@evenfoot{\normalfont\normalsize
+    \hspace*{\dimexpr.5\paperwidth-1in-\hoffset-\evensidemargin\relax}%
+    \makebox[0pt][c]{\thepage}\hfil}}
+\pagestyle{plain}
+\newcommand\GostNoHyphen{\hyphenpenalty=10000\exhyphenpenalty=10000}
+\renewcommand\section{\@startsection{section}{1}{12.5mm}{21bp}{10.5bp}{\normalfont\normalsize\bfseries\GostNoHyphen}}
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+\counterwithout{equation}{chapter}
+\newwrite\gostmetrics
+\AtBeginDocument{%
+ \normalsize
+ \immediate\openout\gostmetrics=\jobname.gostmetrics
+ \immediate\write\gostmetrics{font=\GostFontName}
+ \immediate\write\gostmetrics{font_pt=\f@size}
+ \immediate\write\gostmetrics{baseline_pt=\strip@pt\baselineskip}
+ \immediate\write\gostmetrics{paperwidth_pt=\strip@pt\paperwidth}
+ \immediate\write\gostmetrics{paperheight_pt=\strip@pt\paperheight}
+ \immediate\write\gostmetrics{textwidth_pt=\strip@pt\textwidth}
+ \immediate\write\gostmetrics{textheight_pt=\strip@pt\textheight}
+ \immediate\write\gostmetrics{left_pt=\strip@pt\dimexpr1in+\hoffset+\oddsidemargin\relax}
+ \immediate\write\gostmetrics{top_pt=\strip@pt\dimexpr1in+\voffset+\topmargin+\headheight+\headsep\relax}
+ \immediate\write\gostmetrics{parindent_pt=\strip@pt\parindent}
+ \immediate\closeout\gostmetrics}
+\makeatother
+
+\DeclareCaptionLabelSeparator{gostdash}{\space—\space}
+\DeclareCaptionFont{gost}{\fontsize{14bp}{16.8bp}\selectfont\hyphenpenalty=10000\exhyphenpenalty=10000}
+\captionsetup{hypcap=false,font=gost,labelfont=normalfont,textfont=normalfont,labelsep=gostdash}
+\captionsetup[figure]{name=Рисунок,justification=centering,singlelinecheck=false,position=bottom}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\newcommand{\labtitle}[2]{%
+  \hypersetup{pdftitle={Лабораторная работа №#1. #2},pdfauthor={Закревский Владислав Анатольевич}}
+  \thispagestyle{empty}
+  % В образце кафедры титульный лист симметричен относительно центра бумаги.
+  \begingroup\fontsize{14bp}{18.5bp}\selectfont
+  \noindent\hspace*{-7.5mm}\begin{minipage}[t][245mm]{\textwidth}
+  \centering\vspace*{1mm}
+  МОСКОВСКИЙ АВИАЦИОННЫЙ ИНСТИТУТ\\
+  (НАЦИОНАЛЬНЫЙ ИССЛЕДОВАТЕЛЬСКИЙ УНИВЕРСИТЕТ)\\[18.5bp]
+  Институт №8 «Компьютерные науки и прикладная математика»\\
+  Кафедра 806 «Вычислительная математика и программирование»\par
+  \vspace{32mm}
+  {\bfseries Лабораторная работа №#1\\
+  по курсу “Компьютерная графика”\par}
+  \vspace{19mm}
+  {\bfseries\itshape #2\par}
+  \vspace{58mm}
+  {\raggedleft Выполнил: В.~А.~Закревский\\
+  Группа: М8О-301БВ-24\\
+  Преподаватель: В.~Д.~Бахарев\par}
+  \vfill Москва, 2026
+  \end{minipage}\par\endgroup\clearpage}
+\newcommand{\shot}[2]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}
+  \centering\includegraphics[width=.95\linewidth]{images/#1.png}
+  \captionof{figure}{#2}\label{fig:#1}
+  \end{minipage}\par}
